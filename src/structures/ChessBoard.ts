@@ -1,5 +1,5 @@
 import type { IPiece } from "../pieces/base/IPiece";
-import { Position, type IPosition } from "./Position";
+import { type IPosition, Position } from "./Position";
 
 export interface IChessBoard {
 	at(position: IPosition): IPiece;

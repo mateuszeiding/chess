@@ -2,9 +2,9 @@ import type { IBoard } from "../../core/Board";
 import type { IMovePattern } from "../../movePatterns/IMovePattern";
 import type { IMove } from "../../moves/IMove";
 import {
-	Position,
 	type IPosition,
 	type IPositionInstance,
+	Position,
 } from "../../structures/Position";
 import { PIECE_COLOR, type PieceColor, type PieceVariant } from "../enums";
 import { createPiece } from "../pieceFactory";

@@ -1,9 +1,9 @@
 import type { IBoard } from "../../core/Board";
 import type { IMove } from "../../moves/IMove";
 import {
-	Position,
 	type IPosition,
 	type IPositionInstance,
+	Position,
 } from "../../structures/Position";
 import {
 	PIECE_COLOR,

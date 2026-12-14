@@ -6,9 +6,9 @@ import type { IMove } from "../moves/IMove";
 import { Move } from "../moves/Move";
 import type { IPiece } from "../pieces/base/IPiece";
 import {
-	Position,
 	type IPosition,
 	type IPositionInstance,
+	Position,
 } from "../structures/Position";
 import type { IMovePattern } from "./IMovePattern";
 

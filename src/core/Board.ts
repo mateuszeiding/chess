@@ -4,9 +4,9 @@ import { PIECE_COLOR, PIECE_VARIANT, type PieceVariant } from "../pieces/enums";
 import { createPiece } from "../pieces/pieceFactory";
 import { ChessBoard, type IChessBoard } from "../structures/ChessBoard";
 import type { IPosition } from "../structures/Position";
-import { Painter, type IPainter } from "../ui/Painter";
+import { type IPainter, Painter } from "../ui/Painter";
 import { GameState, type IGameState } from "./GameState";
-import { Player, type IPlayer } from "./Player";
+import { type IPlayer, Player } from "./Player";
 
 export interface IBoardPlayers {
 	currentPlayer: IPlayer;

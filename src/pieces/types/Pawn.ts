@@ -1,7 +1,7 @@
 import { EmptyPlaceCondition } from "../../conditions/EmptyPlaceCondition";
 import { EnemyCondition } from "../../conditions/EnemyCondition";
-import { EveryCondition } from "../../conditions/logical/EveryCondition";
 import { FirstMoveCondition } from "../../conditions/FirstMoveCondition";
+import { EveryCondition } from "../../conditions/logical/EveryCondition";
 import type { IMovePattern } from "../../movePatterns/IMovePattern";
 import { ReliantPattern } from "../../movePatterns/ReliantPattern";
 import { SingleMovePattern } from "../../movePatterns/SingleMovePattern";
