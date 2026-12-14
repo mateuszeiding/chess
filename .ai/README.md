@@ -53,7 +53,7 @@ Package manager: pnpm.
 | Type check | `pnpm typecheck` |
 | Lint and format check | `pnpm lint` (fix with `pnpm lint --write`) |
 | Build | `pnpm build` |
-| Tests | none yet |
+| Tests | `pnpm test` (Vitest; test files sit next to the code as `*.test.ts`) |
 
 ## Orchestration and model tiers
 
