@@ -23,10 +23,9 @@ export class SlidingMovePattern implements IMovePattern {
 		breakCondition?: ICondition,
 	) {
 		this._directions = directions;
-		this._endCondition =
-			endCondition ?? new NotCondition([new EmptyCondition()]);
+		this._endCondition = endCondition ?? new NotCondition(new EmptyCondition());
 		this._breakCondition =
-			breakCondition ?? new NotCondition([new EmptyCondition()]);
+			breakCondition ?? new NotCondition(new EmptyCondition());
 	}
 
 	getMoves(board: IBoard, piece: IPiece): IMove[] {

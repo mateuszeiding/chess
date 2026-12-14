@@ -1,4 +1,6 @@
+import { CheckmateCondition } from "../conditions/CheckmateCondition";
 import type { ICondition } from "../conditions/ICondition";
+import { EveryCondition } from "../conditions/logical/EveryCondition";
 import type { IBoard } from "../core/Board";
 import type { IMove } from "../moves/IMove";
 import type { IPiece } from "../pieces/base/IPiece";
@@ -9,7 +11,7 @@ export class ReliantPattern implements IMovePattern {
 	private readonly _movePattern: IMovePattern;
 
 	constructor(condition: ICondition, movePattern: IMovePattern) {
-		this._condition = condition;
+		this._condition = new EveryCondition([condition, new CheckmateCondition()]);
 		this._movePattern = movePattern;
 	}
 

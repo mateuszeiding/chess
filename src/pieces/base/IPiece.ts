@@ -10,4 +10,5 @@ export interface IPiece {
 	position: IPositionInstance;
 	getPossibleMoves(board: IBoard): IMove[];
 	onMove(): void;
+	clone(): IPiece;
 }

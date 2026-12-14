@@ -7,12 +7,15 @@ export interface IPainter {
 	displayTurn(playerColor: string): void;
 	select(position: IPosition): void;
 	highlightMoves(positions: IMove[]): void;
+	addInvalidMove(move: IMove): void;
+	highlightedInvalidMoves: IMove[];
 }
 
 export class Painter implements IPainter {
 	private readonly _app: HTMLDivElement;
 	private _selectedPosition: IPosition | null = null;
 	private _highlightedMoves: IMove[] = [];
+	highlightedInvalidMoves: IMove[] = [];
 	private readonly _board: IBoard;
 
 	constructor(board: IBoard) {
@@ -38,6 +41,7 @@ export class Painter implements IPainter {
 			for (const [x, cell] of row.entries()) {
 				const el = document.createElement("div");
 				el.dataset.position = `${y},${x}`;
+				el.dataset.colol = cell?.color ?? "";
 				el.textContent = cell.FENChar;
 
 				el.onclick = () => {
@@ -80,11 +84,25 @@ export class Painter implements IPainter {
 			tile.classList.remove("highlight");
 		}
 
+		for (const move of this.highlightedInvalidMoves) {
+			const tile = this._getOnPosition(move.target.position);
+			tile.classList.remove("invalid-highlight");
+		}
+
 		this._highlightedMoves = positions;
 		for (const move of positions) {
 			const tile = this._getOnPosition(move.target.position);
 			tile.classList.add("highlight");
 		}
+
+		for (const move of this.highlightedInvalidMoves) {
+			const tile = this._getOnPosition(move.target.position);
+			tile.classList.add("invalid-highlight");
+		}
+	}
+
+	addInvalidMove(move: IMove) {
+		this.highlightedInvalidMoves.push(move);
 	}
 
 	private _getOnPosition(position: IPosition): HTMLDivElement {

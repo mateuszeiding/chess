@@ -31,6 +31,10 @@
 			background-color: lightgreen;
 		}
 
+		.invalid-highlight {
+			background-color: #ff6961 !important;
+		}
+
 
 		&:nth-child(8n) {
 			border-right: var(--tile-border);

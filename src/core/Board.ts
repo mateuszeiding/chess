@@ -17,6 +17,8 @@ export interface IBoard extends IBoardPlayers {
 	chessboard: IChessBoard;
 	getPieceAt(position: IPosition): IPiece;
 	onTileClick(position: IPosition): void;
+	clone(): IBoard;
+	painter: IPainter;
 }
 
 const FEN_TO_PIECE_VARIANT_MAP: Record<string, PieceVariant> = {
@@ -33,12 +35,12 @@ export class Board implements IBoard {
 	currentPlayer: IPlayer;
 	waitingPlayer: IPlayer;
 	chessboard: IChessBoard = new ChessBoard();
+	readonly painter: IPainter;
 
 	private _selectedPiece: IPiece | null = null;
 	private _possibleMoves: IMove[] = [];
 
 	private readonly _gameState: IGameState;
-	private readonly _painter: IPainter;
 
 	protected constructor() {
 		const rows = this.fen.split("/");
@@ -62,9 +64,10 @@ export class Board implements IBoard {
 		this.currentPlayer = new Player(this, PIECE_COLOR.White);
 		this.waitingPlayer = new Player(this, PIECE_COLOR.Black);
 		this._gameState = new GameState(this);
-		this._painter = new Painter(this);
+		this.painter = new Painter(this);
 
-		this._painter.paint();
+		this.painter.paint();
+		this.painter.displayTurn(this.currentPlayer.color);
 	}
 
 	static newGame(): IBoard {
@@ -78,15 +81,16 @@ export class Board implements IBoard {
 
 	onTileClick(position: IPosition) {
 		const piece = this.chessboard.at(position);
-		if (this._selectedPiece === piece) {
+		if (piece === this._selectedPiece) {
 			return;
 		}
 
 		if (piece?.color === this.currentPlayer.color) {
 			this._selectedPiece = piece;
-			this._painter.select(position);
 			this._possibleMoves = this.getMovesFor(position);
-			this._painter.highlightMoves(this._possibleMoves);
+			this.painter.paint();
+			this.painter.select(position);
+			this.painter.highlightMoves(this._possibleMoves);
 
 			return;
 		}
@@ -100,10 +104,11 @@ export class Board implements IBoard {
 		if (move) {
 			move.movePiece();
 			this._gameState.endTurn();
-			this._painter.paint();
-			this._painter.displayTurn(this.currentPlayer.color);
+			this.painter.paint();
+			this.painter.displayTurn(this.currentPlayer.color);
 			this._selectedPiece = null;
 			this._possibleMoves = [];
+			this.painter.highlightedInvalidMoves = [];
 		}
 	}
 
@@ -113,5 +118,13 @@ export class Board implements IBoard {
 			throw new Error("No piece at the given position");
 		}
 		return piece;
+	}
+
+	clone(): IBoard {
+		const boardCopy = new Board();
+		boardCopy.chessboard = this.chessboard.clone();
+		boardCopy.currentPlayer = new Player(boardCopy, this.currentPlayer.color);
+		boardCopy.waitingPlayer = new Player(boardCopy, this.waitingPlayer.color);
+		return boardCopy;
 	}
 }

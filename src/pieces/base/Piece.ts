@@ -7,6 +7,7 @@ import {
 	type IPositionInstance,
 } from "../../structures/Position";
 import { PIECE_COLOR, type PieceColor, type PieceVariant } from "../enums";
+import { createPiece } from "../pieceFactory";
 import type { IPiece } from "./IPiece";
 
 export abstract class Piece implements IPiece {
@@ -34,4 +35,8 @@ export abstract class Piece implements IPiece {
 	}
 
 	onMove(): void {}
+
+	clone(): IPiece {
+		return createPiece(this.variant, this.color, this.position);
+	}
 }

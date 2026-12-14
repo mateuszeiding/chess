@@ -32,4 +32,8 @@ export class EmptyPiece implements IPiece {
 	}
 
 	onMove(): void {}
+
+	clone(): IPiece {
+		return new EmptyPiece(this.position);
+	}
 }
