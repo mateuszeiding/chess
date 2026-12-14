@@ -50,8 +50,8 @@ Package manager: pnpm.
 | Purpose | Command |
 |---|---|
 | Dev server | `pnpm dev` |
-| Type check | `pnpm exec tsc --noEmit` |
-| Lint and format check | `pnpm exec biome check .` |
+| Type check | `pnpm typecheck` |
+| Lint and format check | `pnpm lint` (fix with `pnpm lint --write`) |
 | Build | `pnpm build` |
 | Tests | none yet |
 
