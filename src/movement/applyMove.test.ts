@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+import * as Fen from "../model/Fen";
+import { type Color, Piece, type PieceType } from "../model/Piece";
+import { InvalidPositionError } from "../model/Position";
+import { Square, type SquareName } from "../model/Square";
+import type { Move } from "./Move";
+import { applyMove } from "./movement";
+import { position } from "./testing";
+
+const sq = Square.from;
+const p = (color: Color, type: PieceType) => Piece.of(color, type);
+
+function fenAfter(fen: string, move: Move): string {
+	return Fen.stringify(applyMove(position(fen), move));
+}
+
+function quiet(from: SquareName, to: SquareName, piece: Piece): Move {
+	return { kind: "quiet", from: sq(from), to: sq(to), piece };
+}
+
+const CASTLE_START = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+
+describe("applyMove", () => {
+	it("moves a piece, passes the turn and counts the halfmove", () => {
+		expect(fenAfter(Fen.INITIAL, quiet("b1", "c3", p("white", "knight")))).toBe(
+			"rnbqkbnr/pppppppp/8/8/8/2N5/PPPPPPPP/R1BQKBNR b KQkq - 1 1",
+		);
+	});
+
+	it("sets no en passant square when no enemy pawn could capture", () => {
+		const move: Move = {
+			kind: "double-step",
+			from: sq("e2"),
+			to: sq("e4"),
+			piece: p("white", "pawn"),
+		};
+
+		expect(fenAfter(Fen.INITIAL, move)).toBe(
+			"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+		);
+	});
+
+	it("sets the en passant square next to an enemy pawn", () => {
+		const move: Move = {
+			kind: "double-step",
+			from: sq("e2"),
+			to: sq("e4"),
+			piece: p("white", "pawn"),
+		};
+
+		expect(fenAfter("4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1", move)).toBe(
+			"4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1",
+		);
+	});
+
+	it("removes the pawn captured en passant and counts Black's full move", () => {
+		const move: Move = {
+			kind: "en-passant",
+			from: sq("d4"),
+			to: sq("e3"),
+			piece: p("black", "pawn"),
+			capturedOn: sq("e4"),
+		};
+
+		expect(fenAfter("4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1", move)).toBe(
+			"4k3/8/8/8/8/4p3/8/4K3 w - - 0 2",
+		);
+	});
+
+	it("resets the halfmove clock on a capture", () => {
+		const move: Move = {
+			kind: "capture",
+			from: sq("e4"),
+			to: sq("d5"),
+			piece: p("white", "pawn"),
+			captured: p("black", "pawn"),
+		};
+
+		expect(fenAfter("4k3/8/8/3p4/4P3/8/8/4K3 w - - 7 10", move)).toBe(
+			"4k3/8/8/3P4/8/8/8/4K3 b - - 0 10",
+		);
+	});
+
+	it.each([
+		["kingside", "g1", "r3k2r/8/8/8/8/8/8/R4RK1 b kq - 1 1"],
+		["queenside", "c1", "r3k2r/8/8/8/8/8/8/2KR3R b kq - 1 1"],
+	] as const)("castles %s", (side, to, expected) => {
+		const move: Move = {
+			kind: "castling",
+			from: sq("e1"),
+			to: sq(to),
+			color: "white",
+			side,
+		};
+
+		expect(fenAfter(CASTLE_START, move)).toBe(expected);
+	});
+
+	it("loses one castling right when a rook leaves its corner", () => {
+		expect(fenAfter(CASTLE_START, quiet("h1", "h2", p("white", "rook")))).toBe(
+			"r3k2r/8/8/8/8/8/7R/R3K3 b Qkq - 1 1",
+		);
+	});
+
+	it("loses both castling rights when the king moves", () => {
+		expect(fenAfter(CASTLE_START, quiet("e1", "e2", p("white", "king")))).toBe(
+			"r3k2r/8/8/8/8/8/4K3/R6R b kq - 1 1",
+		);
+	});
+
+	it("takes the opponent's castling right when capturing a rook in its corner", () => {
+		const move: Move = {
+			kind: "capture",
+			from: sq("h1"),
+			to: sq("h8"),
+			piece: p("white", "rook"),
+			captured: p("black", "rook"),
+		};
+
+		expect(fenAfter("r3k2r/8/8/8/8/8/8/4K2R w Kkq - 0 1", move)).toBe(
+			"r3k2R/8/8/8/8/8/8/4K3 b q - 0 1",
+		);
+	});
+
+	it("promotes the pawn", () => {
+		const move: Move = {
+			kind: "promotion",
+			from: sq("a7"),
+			to: sq("a8"),
+			piece: p("white", "pawn"),
+			promoteTo: "knight",
+			captured: null,
+		};
+
+		expect(fenAfter("4k3/P7/8/8/8/8/8/4K3 w - - 0 1", move)).toBe(
+			"N3k3/8/8/8/8/8/8/4K3 b - - 0 1",
+		);
+	});
+
+	it("throws when a king is captured (precondition broken)", () => {
+		const move: Move = {
+			kind: "capture",
+			from: sq("d1"),
+			to: sq("d8"),
+			piece: p("white", "rook"),
+			captured: p("black", "king"),
+		};
+
+		expect(() =>
+			applyMove(position("3k4/8/8/8/8/8/8/3RK3 w - - 0 1"), move),
+		).toThrow(InvalidPositionError);
+	});
+});

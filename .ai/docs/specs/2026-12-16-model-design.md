@@ -11,7 +11,7 @@ move, rules, the game flow or the UI.
 - Invariants checked once, when a position is created, so the rest of the code
   can rely on them.
 
-Non-goals: move generation and `Position.apply(move)` (subsystem 2), check
+Non-goals: move generation and making moves (subsystem 2), check
 detection and other rules (subsystem 3), position equality for repetition
 (subsystem 3).
 
@@ -214,8 +214,8 @@ kingside/queenside), matching FEN.
 File layout inside `src/model/`, names of private helpers, the exact shape of
 `Result` and of error messages.
 
-## Open for subsystem 2
+## Resolved in subsystem 2
 
-`Position.apply(move)` needs the `Move` type, so `Move` as a value (what
-changes) will sit in the model layer, while generating moves sits in the moves
-layer above. To be decided with the design of `Move`.
+Making a move is `applyMove(position, move)` in the movement layer, not
+`Position.apply(move)`; `Move` lives there too, so the model stays unaware of
+moves. See [the movement spec](2026-12-16-moves-design.md), decision 1.

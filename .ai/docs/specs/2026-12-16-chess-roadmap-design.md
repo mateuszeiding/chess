@@ -31,7 +31,7 @@ Out (separate topics): computer opponent, online play.
 Layers with dependencies pointing one way only:
 
 ```
-UI  ->  Game (turns, history, undo)  ->  Rules  ->  Moves  ->  Model
+UI  ->  Game (turns, history, undo)  ->  Rules  ->  Movement  ->  Model
 ```
 
 - A lower layer never imports a higher one.
@@ -49,11 +49,13 @@ in code, plan, tests, implementation) and gets its own spec.
 
 1. **Model** - square, piece, board, position state, FEN.
    Spec: [2026-12-16-model-design.md](2026-12-16-model-design.md).
-2. **Move generation** - `Move` as a value object with its kind (normal,
-   capture, castling, en passant, promotion) and pseudo-legal moves per piece
-   type, keeping the idea of composable move patterns from the current code.
+2. **Move generation** - `Move` as a value describing one move, pseudo-legal
+   moves per piece type (castling included), attack detection, and
+   `applyMove(position, move)`.
+   Spec: [2026-12-16-moves-design.md](2026-12-16-moves-design.md).
 3. **Rules** - legality (own king not left in check), game outcome (check,
-   mate, stalemate, draws).
+   mate, stalemate, draws). Must reject positions where the side not to move
+   is in check (precondition of the movement layer).
 4. **Game** - turns, history, undo/redo, events for the UI.
 5. **UI** - board rendering, input, promotion choice. The old code under
    `src/` is removed at the end of this step, as its own task.
