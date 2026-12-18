@@ -1,22 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { Square } from "../model/Square";
 import type { Move } from "../movement/Move";
-import { position } from "../movement/testing";
-import { IllegalMoveError, LegalPosition } from "../rules/LegalPosition";
+import { IllegalMoveError } from "../rules/LegalPosition";
 import { Game } from "./Game";
 import type { GameActionErrorCode } from "./GameActionError";
+import { gameFrom } from "./testing";
 
 const FOOLS_MATE = ["f2f3", "e7e5", "g2g4", "d8h4"];
 /** Both knights go out and back: the same position again after four moves. */
 const SHUFFLE = ["g1f3", "g8f6", "f3g1", "f6g8"];
-
-function gameFrom(fen: string): Game {
-	const loaded = LegalPosition.load(position(fen));
-	if (!loaded.ok) {
-		throw new Error(`Rejected test FEN "${fen}"`);
-	}
-	return new Game(loaded.value);
-}
 
 function legalMove(game: Game, name: string): Move {
 	const move = game.legalMoves.find((m) => nameOf(m) === name);

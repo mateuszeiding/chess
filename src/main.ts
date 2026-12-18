@@ -1,4 +1,8 @@
-import { Board } from "./core/Board";
-import "./style.scss";
+import { startApp } from "./ui/startApp";
+import "./ui/ui.scss";
 
-Board.newGame();
+const root = document.querySelector<HTMLElement>("#app");
+if (root === null) {
+	throw new Error("#app not found");
+}
+startApp(root);

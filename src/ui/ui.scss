@@ -1,0 +1,226 @@
+:root {
+	--light-square: #f0d9b5;
+	--dark-square: #b58863;
+	--selected: #7fb069;
+	--last-move: #e6d36a;
+	--check: #e06c5f;
+	--target: rgb(40 90 40 / 55%);
+	--text: #2b2622;
+	--error: #a3271b;
+}
+
+body {
+	margin: 0;
+	color: var(--text);
+	background: #f7f3ec;
+	font-family: system-ui, sans-serif;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+
+	&:disabled {
+		cursor: default;
+	}
+
+	&:focus-visible {
+		outline: 3px solid #2563c9;
+		outline-offset: -3px;
+	}
+}
+
+.app {
+	/* The board fits the window. In a short or zoomed window it stays big enough
+	   to use and the page scrolls; only the width may shrink it further.
+	   4.5rem: padding, the rank digits and a scrollbar. */
+	--square: min(
+		5.5rem,
+		(100vw - 4.5rem) / 8,
+		max(2.75rem, (100vh - 10rem) / 8)
+	);
+
+	display: grid;
+	grid-template-columns: auto minmax(0, 20rem);
+	gap: 1.5rem;
+	justify-content: center;
+	padding: 1rem;
+}
+
+.board {
+	display: grid;
+	grid-template-columns: 1.5rem repeat(8, var(--square));
+	grid-template-rows: repeat(8, var(--square)) 1.5rem;
+}
+
+.edge-label {
+	display: grid;
+	place-items: center;
+	font-size: 0.85rem;
+}
+
+.square {
+	position: relative;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	background: var(--light-square);
+	font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols",
+		sans-serif;
+	font-size: calc(var(--square) * 0.72);
+	line-height: 1;
+
+	&.dark {
+		background: var(--dark-square);
+	}
+
+	&.last-move {
+		background: var(--last-move);
+	}
+
+	&.check {
+		background: var(--check);
+	}
+
+	&.selected {
+		background: var(--selected);
+	}
+
+	&.target::after {
+		content: "";
+		position: absolute;
+		inset: 35%;
+		border-radius: 50%;
+		background: var(--target);
+	}
+
+	/* An enemy piece that can be captured: a ring instead of a dot. */
+	&.target:is(.white-piece, .black-piece)::after {
+		inset: 4%;
+		border: 0.3rem solid var(--target);
+		background: none;
+	}
+}
+
+.white-piece {
+	color: #fff;
+	-webkit-text-stroke: 1.5px #222;
+	paint-order: stroke fill;
+}
+
+.black-piece {
+	color: #1c1c1c;
+}
+
+.panel {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	/* As tall as the board, so a long move list scrolls instead of growing. */
+	height: calc(var(--square) * 8);
+}
+
+.status {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.move-list {
+	flex: 1;
+	min-height: 6rem;
+	overflow-y: auto;
+
+	td {
+		padding: 0.15rem 1rem 0.15rem 0;
+	}
+}
+
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.buttons button,
+.fen button {
+	padding: 0.5rem 0.9rem;
+	border: 1px solid #9b8f80;
+	border-radius: 0.4rem;
+	background: #fff;
+
+	&:hover:not(:disabled) {
+		background: #efe6d8;
+	}
+
+	&:disabled {
+		opacity: 0.45;
+	}
+}
+
+.fen {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+
+	label {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.5rem;
+		border: 1px solid #9b8f80;
+		border-radius: 0.4rem;
+		font: 0.9rem ui-monospace, monospace;
+	}
+
+	ul {
+		flex-basis: 100%;
+		margin: 0;
+		padding-left: 1.25rem;
+		color: var(--error);
+
+		&:empty {
+			display: none;
+		}
+	}
+}
+
+dialog {
+	border: 1px solid #9b8f80;
+	border-radius: 0.6rem;
+	padding: 1.25rem;
+
+	p {
+		margin: 0 0 1rem;
+		font-size: 1.1rem;
+	}
+
+	&::backdrop {
+		background: rgb(0 0 0 / 35%);
+	}
+}
+
+@media (max-width: 60rem) {
+	.app {
+		grid-template-columns: minmax(0, auto);
+	}
+
+	.panel {
+		height: auto;
+	}
+
+	.move-list {
+		flex: none;
+		max-height: 10rem;
+	}
+}

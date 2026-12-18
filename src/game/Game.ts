@@ -4,10 +4,10 @@ import type { Move } from "../movement/Move";
 import type { Analysis } from "../rules/Analysis";
 import { LegalPosition } from "../rules/LegalPosition";
 import type { ClaimableDraw } from "../rules/Outcome";
+import { type Listener, Signal, type Unsubscribe } from "../shared/Signal";
 import { GameActionError } from "./GameActionError";
 import type { Decision, GameResult } from "./GameResult";
 import { History } from "./parts/History";
-import { type Listener, Signal, type Unsubscribe } from "./parts/Signal";
 
 /**
  * One game from start to end, and the only object the UI talks to (a small
