@@ -16,7 +16,7 @@ export class MoveListView implements View {
 
 	render(): void {
 		const table = document.createElement("table");
-		for (const row of moveRows(this.game.moves, this.game.position)) {
+		for (const row of moveRows(this.game.start, this.game.steps)) {
 			fillRow(table.insertRow(), row);
 		}
 		this.element.replaceChildren(table);

@@ -145,7 +145,7 @@ button {
 }
 
 .buttons button,
-.fen button {
+.load-form button {
 	padding: 0.5rem 0.9rem;
 	border: 1px solid #9b8f80;
 	border-radius: 0.4rem;
@@ -160,7 +160,7 @@ button {
 	}
 }
 
-.fen {
+.load-form {
 	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
@@ -174,13 +174,18 @@ button {
 		min-width: 0;
 	}
 
-	input {
+	input,
+	textarea {
 		flex: 1;
 		min-width: 0;
 		padding: 0.5rem;
 		border: 1px solid #9b8f80;
 		border-radius: 0.4rem;
 		font: 0.9rem ui-monospace, monospace;
+	}
+
+	textarea {
+		resize: vertical;
 	}
 
 	ul {

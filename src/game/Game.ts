@@ -8,6 +8,7 @@ import { type Listener, Signal, type Unsubscribe } from "../shared/Signal";
 import { GameActionError } from "./GameActionError";
 import type { Decision, GameResult } from "./GameResult";
 import { History } from "./parts/History";
+import type { Step } from "./Step";
 
 /**
  * One game from start to end, and the only object the UI talks to (a small
@@ -45,6 +46,16 @@ export class Game {
 
 	get position(): Position {
 		return this.history.current.position;
+	}
+
+	/** The position the game started from. */
+	get start(): LegalPosition {
+		return this.history.start;
+	}
+
+	/** The moves played so far with the positions they led to; no undone ones. */
+	get steps(): readonly Step[] {
+		return this.history.steps;
 	}
 
 	/** The moves played so far, without undone ones. */

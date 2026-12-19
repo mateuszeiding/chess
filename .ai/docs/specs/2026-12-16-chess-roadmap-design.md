@@ -59,7 +59,10 @@ in code, plan, tests, implementation) and gets its own spec.
 4. **Game** - turns, history, undo/redo, events for the UI.
 5. **UI** - board rendering, input, promotion choice. The old code under
    `src/` is removed at the end of this step, as its own task.
-6. **Extras** - PGN/SAN, clock.
+6. **Extras**, two separate parts, each with its own spec:
+   - **Notation** - SAN and PGN.
+     Spec: [2026-12-19-notation-design.md](2026-12-19-notation-design.md).
+   - **Clock** - after notation.
 
 The new code is written next to the old one; the old game keeps running until
 the new UI replaces it.

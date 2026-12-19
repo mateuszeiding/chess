@@ -18,14 +18,13 @@ export function loadFen(
 		return err(fenErrorTexts(parsed.error));
 	}
 	const loaded = LegalPosition.load(parsed.value);
-	return loaded.ok ? loaded : err([LOAD_ERROR_TEXTS[loaded.error.code]]);
+	return loaded.ok ? loaded : err(fenErrorTexts(loaded.error));
 }
 
-const LOAD_ERROR_TEXTS: Record<LoadError["code"], string> = {
-	"opponent-in-check": "The side that is not to move is in check",
-};
-
-function fenErrorTexts(error: Fen.FenError): readonly string[] {
+/** Readable reasons why a FEN is rejected, at least one. */
+export function fenErrorTexts(
+	error: Fen.FenError | LoadError,
+): readonly string[] {
 	switch (error.code) {
 		case "wrong-field-count":
 			return [
@@ -51,6 +50,8 @@ function fenErrorTexts(error: Fen.FenError): readonly string[] {
 			return [`Fullmove number must be a whole number, found "${error.found}"`];
 		case "invalid-position":
 			return error.violations.map(violationText);
+		case "opponent-in-check":
+			return ["The side that is not to move is in check"];
 	}
 }
 

@@ -70,6 +70,23 @@ describe("playing", () => {
 		expect(names(game.moves)).toEqual(["e2e4", "e7e5"]);
 	});
 
+	it("shows its start and the played steps up to the cursor", () => {
+		const game = gameFrom("4k3/8/8/8/8/8/8/R3K3 b - - 0 1");
+		const start = game.position;
+		play(game, "e8e7", "a1a2");
+		const afterTwo = game.position;
+		expect(game.start.position).toBe(start);
+		expect(names(game.steps.map((step) => step.move))).toEqual([
+			"e8e7",
+			"a1a2",
+		]);
+		expect(game.steps[1].position.position).toBe(afterTwo);
+
+		game.undo();
+		expect(game.steps).toHaveLength(1);
+		expect(game.start.position).toBe(start);
+	});
+
 	it("ends with checkmate and goes on after undo", () => {
 		const game = new Game();
 		play(game, ...FOOLS_MATE);

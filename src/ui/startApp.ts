@@ -1,12 +1,12 @@
 import { Game } from "../game/Game";
 import type { PromotionType } from "../movement/Move";
-import type { LegalPosition } from "../rules/LegalPosition";
 import { type Answer, Dialog } from "./Dialog";
 import { MoveInput } from "./input/MoveInput";
 import { BoardView } from "./views/BoardView";
 import { ControlsView } from "./views/ControlsView";
 import { FenView } from "./views/FenView";
 import { MoveListView } from "./views/MoveListView";
+import { PgnView } from "./views/PgnView";
 import { StatusView } from "./views/StatusView";
 
 const PROMOTION_ANSWERS: readonly Answer<PromotionType>[] = [
@@ -32,19 +32,22 @@ export function startApp(root: HTMLElement): void {
 }
 
 function startGame(root: HTMLElement, game: Game): void {
-	const restart = (start?: LegalPosition) => startGame(root, new Game(start));
+	const replaceWith = (next: Game) => startGame(root, next);
 
 	const input = new MoveInput(game);
 	const dialog = new Dialog();
 	const board = new BoardView(game, input);
 	const status = new StatusView(game);
 	const moveList = new MoveListView(game);
-	const controls = new ControlsView(game, dialog, () => restart());
-	const fen = new FenView(game, restart);
+	const controls = new ControlsView(game, dialog, () =>
+		replaceWith(new Game()),
+	);
+	const fen = new FenView(game, (start) => replaceWith(new Game(start)));
+	const pgn = new PgnView(game, replaceWith);
 
 	input.subscribe(() => board.render());
 	input.subscribe(() => askForPromotion(input, dialog));
-	const gameViews = [status, moveList, controls, fen];
+	const gameViews = [status, moveList, controls, fen, pgn];
 	for (const view of gameViews) {
 		game.subscribe(() => view.render());
 	}
@@ -53,7 +56,13 @@ function startGame(root: HTMLElement, game: Game): void {
 	panel.className = "panel";
 	panel.append(status.element, moveList.element, controls.element);
 	root.className = "app";
-	root.replaceChildren(board.element, panel, fen.element, dialog.element);
+	root.replaceChildren(
+		board.element,
+		panel,
+		fen.element,
+		pgn.element,
+		dialog.element,
+	);
 	for (const view of [board, ...gameViews]) {
 		view.render();
 	}

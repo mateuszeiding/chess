@@ -1,12 +1,7 @@
-import type { Position } from "../../model/Position";
-import type { Move, PromotionType } from "../../movement/Move";
-
-const PROMOTION_LETTERS: Record<PromotionType, string> = {
-	queen: "Q",
-	rook: "R",
-	bishop: "B",
-	knight: "N",
-};
+import type { Step } from "../../game/Step";
+import * as San from "../../notation/San";
+import { turnAt } from "../../notation/turnAt";
+import type { LegalPosition } from "../../rules/LegalPosition";
 
 /** One line of the move list. */
 export interface MoveRow {
@@ -18,37 +13,24 @@ export interface MoveRow {
 }
 
 /**
- * The played `moves` in numbered pairs. `current` is the position after the
- * last of them; the first number and side are counted back from it, so a game
- * loaded from FEN keeps its numbering.
- *
- * A move is written as "e2–e4" (en dash), a promotion as "e7–e8=Q" (N for a
- * knight), castling as the king's move.
+ * The played `steps` of a game that began at `start`, in numbered pairs. A
+ * game loaded from FEN keeps its numbering. Moves are written in SAN.
  */
 export function moveRows(
-	moves: readonly Move[],
-	current: Position,
+	start: LegalPosition,
+	steps: readonly Step[],
 ): readonly MoveRow[] {
-	// Turns counted from White's move 1 (turn 0), so even turns are White's.
-	const currentTurn =
-		(current.fullmoveNumber - 1) * 2 + (current.sideToMove === "white" ? 0 : 1);
-	const firstTurn = currentTurn - moves.length;
-	const firstNumber = Math.floor(firstTurn / 2) + 1;
-
+	const first = turnAt(start, 0);
 	const texts: readonly (string | null)[] = [
-		...(firstTurn % 2 === 0 || moves.length === 0 ? [] : [null]),
-		...moves.map(moveText),
+		...(first.color === "white" || steps.length === 0 ? [] : [null]),
+		...steps.map(({ move, position }, i) => {
+			const before = i === 0 ? start : steps[i - 1].position;
+			return San.stringify(before, move, position);
+		}),
 	];
 	return Array.from({ length: Math.ceil(texts.length / 2) }, (_, i) => ({
-		number: firstNumber + i,
+		number: first.number + i,
 		white: texts[2 * i],
 		black: texts[2 * i + 1] ?? null,
 	}));
-}
-
-function moveText(move: Move): string {
-	const squares = `${move.from.name}–${move.to.name}`;
-	return move.kind === "promotion"
-		? `${squares}=${PROMOTION_LETTERS[move.promoteTo]}`
-		: squares;
 }

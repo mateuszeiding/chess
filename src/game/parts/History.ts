@@ -1,12 +1,7 @@
 import type { Move } from "../../movement/Move";
 import type { LegalPosition } from "../../rules/LegalPosition";
 import { GameActionError } from "../GameActionError";
-
-/** A played move and the position it led to. */
-interface Step {
-	readonly move: Move;
-	readonly position: LegalPosition;
-}
+import type { Step } from "../Step";
 
 /**
  * The played moves, the positions they led to, and a cursor showing where we
@@ -15,10 +10,11 @@ interface Step {
  * Knows nothing about results, players' decisions or views.
  */
 export class History {
-	private readonly start: LegalPosition;
+	/** The position before the first move. */
+	readonly start: LegalPosition;
 	/** Played steps, followed by the undone ones. */
-	private steps: readonly Step[] = [];
-	/** How many of `steps` are played; 0 is the start. */
+	private line: readonly Step[] = [];
+	/** How many steps of `line` are played; 0 is the start. */
 	private cursor = 0;
 
 	/** Starts with `start` as the current position and no moves. */
@@ -28,9 +24,7 @@ export class History {
 
 	/** The position at the cursor. */
 	get current(): LegalPosition {
-		return this.cursor === 0
-			? this.start
-			: this.steps[this.cursor - 1].position;
+		return this.cursor === 0 ? this.start : this.line[this.cursor - 1].position;
 	}
 
 	/**
@@ -38,15 +32,20 @@ export class History {
 	 * `LegalPosition.analyze` expects.
 	 */
 	get earlier(): readonly LegalPosition[] {
-		return [this.start, ...this.played().map((step) => step.position)].slice(
+		return [this.start, ...this.steps.map((step) => step.position)].slice(
 			0,
 			-1,
 		);
 	}
 
+	/** The played steps, from the first to the one that led to `current`. */
+	get steps(): readonly Step[] {
+		return this.line.slice(0, this.cursor);
+	}
+
 	/** The moves that led from the start to `current`; undone ones are not here. */
 	get moves(): readonly Move[] {
-		return this.played().map((step) => step.move);
+		return this.steps.map((step) => step.move);
 	}
 
 	get canUndo(): boolean {
@@ -54,12 +53,12 @@ export class History {
 	}
 
 	get canRedo(): boolean {
-		return this.cursor < this.steps.length;
+		return this.cursor < this.line.length;
 	}
 
 	/** Adds a move and makes `position` current. Drops the undone moves. */
 	push(move: Move, position: LegalPosition): void {
-		this.steps = [...this.played(), { move, position }];
+		this.line = [...this.steps, { move, position }];
 		this.cursor++;
 	}
 
@@ -81,10 +80,6 @@ export class History {
 
 	/** Forgets the undone moves, so they can no longer be redone. */
 	dropUndone(): void {
-		this.steps = this.played();
-	}
-
-	private played(): readonly Step[] {
-		return this.steps.slice(0, this.cursor);
+		this.line = this.steps;
 	}
 }
