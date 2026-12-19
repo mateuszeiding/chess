@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { gameFrom } from "../game/testing";
 import { INITIAL } from "../model/Fen";
 import { Square } from "../model/Square";
 import type { Move } from "../movement/Move";
 import { IllegalMoveError, type LegalPosition } from "../rules/LegalPosition";
+import { gameFrom } from "../testing/game";
 import * as San from "./San";
 
 const TWO_KNIGHTS = "4k3/8/8/8/8/5N2/8/1N2K3 w - - 0 1";
@@ -91,6 +91,8 @@ describe("parse", () => {
 		[INITIAL, "Ngf3", "Nf3"],
 		[CASTLING, "0-0", "O-O"],
 		[CASTLING, "0-0-0", "O-O-O"],
+		[CASTLING, "O–O–O", "O-O-O"],
+		[CASTLING, "0–0", "O-O"],
 		[PROMOTION, "a8Q", "a8=Q+"],
 		[PROMOTION, "a8=Q", "a8=Q+"],
 		[PROMOTION, "a8Q+!", "a8=Q+"],

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Color } from "../model/Piece";
 import { Square, type SquareName } from "../model/Square";
+import { position } from "../testing/position";
 import { isAttacked } from "./movement";
-import { position } from "./testing";
 
 function attacked(fen: string, by: Color): SquareName[] {
 	const p = position(fen);

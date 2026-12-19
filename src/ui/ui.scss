@@ -54,6 +54,10 @@ button {
 	grid-template-rows: repeat(8, var(--square)) 1.5rem;
 }
 
+.board:focus {
+	outline: none;
+}
+
 .edge-label {
 	display: grid;
 	place-items: center;
@@ -250,5 +254,12 @@ dialog {
 	.move-list {
 		flex: none;
 		max-height: 10rem;
+	}
+}
+
+/* The board is at the top; a question at the bottom does not cover it. */
+@media (max-width: 60rem) and (orientation: portrait) {
+	dialog {
+		margin-bottom: 1rem;
 	}
 }

@@ -16,6 +16,7 @@ type Times = Readonly<Record<Color, number>>;
  *   ends; then both times stand still.
  * - A move takes off what the turn took, never below 0, then adds the
  *   increment.
+ * - Moves made before it was created took no time.
  * - After undo, redo or a withdrawn decision both sides have the time they
  *   had when the turn now on the board began. After a withdrawn decision the
  *   clock also waits until the next move, undo or redo (decision 3).
@@ -55,7 +56,9 @@ export class Clock {
 		const initialMs = time.initialSeconds * 1000;
 		this.times = { white: initialMs, black: initialMs };
 		this.position = currentPosition(game);
-		this.timesAtTurnStart.set(this.position, this.times);
+		for (const played of [game.start, ...game.steps.map((s) => s.position)]) {
+			this.timesAtTurnStart.set(played, this.times);
+		}
 		this.turnBegan = isOver(game) ? null : now();
 		game.subscribe(() => this.gameChanged());
 	}

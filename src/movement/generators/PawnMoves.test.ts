@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as Fen from "../../model/Fen";
 import { Piece } from "../../model/Piece";
 import { Square } from "../../model/Square";
-import { position, targets } from "../testing";
+import { position, targets } from "../../testing/position";
 import { PawnMoves } from "./PawnMoves";
 
 const sq = Square.from;

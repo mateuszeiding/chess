@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Fen from "../model/Fen";
-import { position } from "../movement/testing";
-import { LegalPosition } from "./LegalPosition";
+import { legalPosition } from "../testing/legalPosition";
+import type { LegalPosition } from "./LegalPosition";
 
 /**
  * Perft: count every legal move sequence of a given length and compare with
@@ -14,14 +14,6 @@ function perft(p: LegalPosition, depth: number): number {
 		return moves.length;
 	}
 	return moves.reduce((sum, move) => sum + perft(p.play(move), depth - 1), 0);
-}
-
-function loaded(fen: string): LegalPosition {
-	const result = LegalPosition.load(position(fen));
-	if (!result.ok) {
-		throw new Error(`Rejected test FEN "${fen}"`);
-	}
-	return result.value;
 }
 
 const CASES: [string, string, number[]][] = [
@@ -48,7 +40,7 @@ describe("perft", () => {
 	for (const [name, fen, counts] of CASES) {
 		counts.forEach((expected, index) => {
 			it(`${name}, depth ${index + 1}: ${expected}`, () => {
-				expect(perft(loaded(fen), index + 1)).toBe(expected);
+				expect(perft(legalPosition(fen), index + 1)).toBe(expected);
 			});
 		});
 	}

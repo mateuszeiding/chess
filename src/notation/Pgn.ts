@@ -5,9 +5,9 @@ import { LegalPosition, type LoadError } from "../rules/LegalPosition";
 import { err, ok, type Result } from "../shared/Result";
 import {
 	type PgnTextError,
-	RESULT_MARKERS,
 	type ResultMarker,
 	readPgnText,
+	resultMarker,
 } from "./pgn/readPgnText";
 import * as San from "./San";
 import { type Turn, turnAt } from "./turnAt";
@@ -105,7 +105,7 @@ export function parse(text: string): Result<Game, PgnError> {
 		current = game.steps[played].position;
 	}
 
-	const marker = result ?? headers.get("Result");
+	const marker = result ?? resultMarker(headers.get("Result") ?? "");
 	const termination = headers.get("Termination")?.toLowerCase();
 	if (termination !== TIME_FORFEIT || !applyLossOnTime(game, marker)) {
 		applyResult(game, marker);
@@ -181,7 +181,7 @@ function readStart(fen: string | undefined): Result<LegalPosition, PgnError> {
  * Ends the game on time if that gives the result `marker` says; otherwise
  * leaves it as it was and returns `false`.
  */
-function applyLossOnTime(game: Game, marker: string | undefined): boolean {
+function applyLossOnTime(game: Game, marker: ResultMarker | null): boolean {
 	if (game.result.kind !== "ongoing") {
 		return false;
 	}
@@ -193,12 +193,11 @@ function applyLossOnTime(game: Game, marker: string | undefined): boolean {
 	return false;
 }
 
-/** `marker` may be any text: it can come from a header. */
-function applyResult(game: Game, marker: string | undefined): void {
+function applyResult(game: Game, marker: ResultMarker | null): void {
 	if (game.result.kind !== "ongoing") {
 		return;
 	}
-	switch (RESULT_MARKERS.find((known) => known === marker)) {
+	switch (marker) {
 		case "1-0":
 			game.resign("black");
 			break;

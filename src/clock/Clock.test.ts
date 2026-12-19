@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Game } from "../game/Game";
-import { gameFrom } from "../game/testing";
+import { gameFrom } from "../testing/game";
 import { Clock } from "./Clock";
 import type { TimeControl } from "./TimeControl";
 
@@ -52,6 +52,15 @@ describe("running", () => {
 		at(10);
 		expect(left()).toEqual([300, 290]);
 		expect(clock.running).toBe("black");
+	});
+
+	it("gives no increment for undoing a move made before it started", () => {
+		const game = new Game();
+		play(game, "e2e4", "e7e5");
+		const { at, left } = timed(FIVE_PLUS_THREE, game);
+		at(10);
+		game.undo();
+		expect(left()).toEqual([300, 300]);
 	});
 
 	it("stands still in a game that is already over", () => {

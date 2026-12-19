@@ -2,6 +2,7 @@ import type { PieceType } from "../model/Piece";
 import type { Move } from "../movement/Move";
 import type { LegalPosition } from "../rules/LegalPosition";
 import { err, ok, type Result } from "../shared/Result";
+import { withPlainDashes } from "./plainDashes";
 
 /**
  * Writes one move the way chess players do, for example "Nf3" or "exd8=Q+",
@@ -40,8 +41,8 @@ export function stringify(
  * The legal move in `before` that `text` describes. Never throws.
  *
  * Accepts the exact SAN and what other programs write instead: missing or
- * superfluous "+" / "#", "!" and "?" at the end, zeros in castling, a
- * promotion without "=", and more of the origin than needed ("Ngf3",
+ * superfluous "+" / "#", "!" and "?" at the end, zeros or other
+ * dashes in castling, a promotion without "=", and more of the origin than needed ("Ngf3",
  * "Ng1f3"). Built from the same spellings as `stringify`; there is no second
  * description of SAN.
  */
@@ -114,7 +115,7 @@ function shortestSpelling(before: LegalPosition, move: Move): string {
 
 /** Drops what other programs leave out or add, so only the move remains. */
 function normalize(text: string): string {
-	return text
+	return withPlainDashes(text)
 		.replace(/[+#!?]+$/, "")
 		.replace("=", "")
 		.replace(/^0-0(-0)?$/, (zeros) => zeros.replaceAll("0", "O"));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Fen from "../model/Fen";
+import { position } from "../testing/position";
 import { generateMoves } from "./movement";
-import { position } from "./testing";
 
 describe("generateMoves", () => {
 	it("finds the 20 opening moves", () => {

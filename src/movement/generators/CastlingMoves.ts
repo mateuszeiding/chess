@@ -5,20 +5,20 @@ import { Square } from "../../model/Square";
 import { isAttacked } from "../attacks";
 import type { Move } from "../Move";
 import { moverAt } from "./basicMoves";
+import type { MoveGenerator } from "./MoveGenerator";
 
 /** Files (0 = a) of the squares that matter for each castling side. */
 const LAYOUT: Record<
 	CastlingSide,
 	{
 		readonly mustBeEmpty: readonly number[];
-		readonly kingPath: readonly number[];
+		readonly kingPasses: number;
+		readonly kingLands: number;
 	}
 > = {
-	kingside: { mustBeEmpty: [5, 6], kingPath: [5, 6] },
-	queenside: { mustBeEmpty: [1, 2, 3], kingPath: [3, 2] },
+	kingside: { mustBeEmpty: [5, 6], kingPasses: 5, kingLands: 6 },
+	queenside: { mustBeEmpty: [1, 2, 3], kingPasses: 3, kingLands: 2 },
 };
-
-import type { MoveGenerator } from "./MoveGenerator";
 
 /**
  * Castling moves of the king on `from`, checked completely here (movement
@@ -54,14 +54,14 @@ export class CastlingMoves implements MoveGenerator {
 				),
 			)
 			.filter((side) =>
-				LAYOUT[side].kingPath.every(
+				[LAYOUT[side].kingPasses, LAYOUT[side].kingLands].every(
 					(file) => !isAttacked(position, Square.at(file, rank), enemy),
 				),
 			)
 			.map((side) => ({
 				kind: "castling",
 				from,
-				to: Square.at(LAYOUT[side].kingPath[1], rank),
+				to: Square.at(LAYOUT[side].kingLands, rank),
 				color,
 				side,
 			}));

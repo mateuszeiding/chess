@@ -142,6 +142,9 @@ game.steps;  // readonly { move, position }[]: played moves and the
   zeros in castling (`0-0`); promotion without `=` (`e8Q`); more origin than
   needed (`Ngf3`, `Ng1f3`), which other programs write, for example, when the
   second knight is pinned.
+- Characters that word processors and web pages put in: any dash in castling
+  and results (`1–0`), `½` for `1/2`, `…` after a move number. A result may
+  stand right after a move (`Qh4#0-1`).
 - A spelling that fits several legal moves is an error, not a guess.
 - Anything else that is not listed here (`--`, `e.p.`, `nf3`, `Pe4`) is
   reported as `illegal-move` with its text, not skipped.

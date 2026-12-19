@@ -3,9 +3,9 @@ import * as Fen from "../model/Fen";
 import { type Color, Piece, type PieceType } from "../model/Piece";
 import { InvalidPositionError } from "../model/Position";
 import { Square, type SquareName } from "../model/Square";
+import { position } from "../testing/position";
 import type { Move } from "./Move";
 import { applyMove } from "./movement";
-import { position } from "./testing";
 
 const sq = Square.from;
 const p = (color: Color, type: PieceType) => Piece.of(color, type);
@@ -96,6 +96,35 @@ describe("applyMove", () => {
 		expect(fenAfter(CASTLE_START, move)).toBe(expected);
 	});
 
+	it.each([
+		["kingside", "g8", "r4rk1/8/8/8/8/8/8/R3K2R w KQ - 1 2"],
+		["queenside", "c8", "2kr3r/8/8/8/8/8/8/R3K2R w KQ - 1 2"],
+	] as const)("castles %s for Black", (side, to, expected) => {
+		const move: Move = {
+			kind: "castling",
+			from: sq("e8"),
+			to: sq(to),
+			color: "black",
+			side,
+		};
+
+		expect(fenAfter(CASTLE_START.replace(" w ", " b "), move)).toBe(expected);
+	});
+
+	it("takes both sides' castling rights when a rook captures a rook in the corner", () => {
+		const move: Move = {
+			kind: "capture",
+			from: sq("a8"),
+			to: sq("a1"),
+			piece: p("black", "rook"),
+			captured: p("white", "rook"),
+		};
+
+		expect(fenAfter(CASTLE_START.replace(" w ", " b "), move)).toBe(
+			"4k2r/8/8/8/8/8/8/r3K2R w Kk - 0 2",
+		);
+	});
+
 	it("loses one castling right when a rook leaves its corner", () => {
 		expect(fenAfter(CASTLE_START, quiet("h1", "h2", p("white", "rook")))).toBe(
 			"r3k2r/8/8/8/8/8/7R/R3K3 b Qkq - 1 1",
@@ -134,6 +163,21 @@ describe("applyMove", () => {
 
 		expect(fenAfter("4k3/P7/8/8/8/8/8/4K3 w - - 0 1", move)).toBe(
 			"N3k3/8/8/8/8/8/8/4K3 b - - 0 1",
+		);
+	});
+
+	it("promotes with a capture in the corner and takes the castling right", () => {
+		const move: Move = {
+			kind: "promotion",
+			from: sq("b7"),
+			to: sq("a8"),
+			piece: p("white", "pawn"),
+			promoteTo: "queen",
+			captured: p("black", "rook"),
+		};
+
+		expect(fenAfter("r3k2r/1P6/8/8/8/8/8/4K3 w kq - 5 9", move)).toBe(
+			"Q3k2r/8/8/8/8/8/8/4K3 b k - 0 9",
 		);
 	});
 

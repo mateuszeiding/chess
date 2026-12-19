@@ -1,6 +1,6 @@
 import * as Fen from "../model/Fen";
 import type { Position } from "../model/Position";
-import type { Move } from "./Move";
+import type { Move } from "../movement/Move";
 
 /** Test helper: the position described by `fen`; throws if it is rejected. */
 export function position(fen: string): Position {

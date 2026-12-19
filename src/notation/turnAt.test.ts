@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { gameFrom } from "../game/testing";
 import { LegalPosition } from "../rules/LegalPosition";
+import { gameFrom } from "../testing/game";
 import { turnAt } from "./turnAt";
 
 describe("turnAt", () => {

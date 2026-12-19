@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as Fen from "../../model/Fen";
 import { generateMoves } from "../../movement/movement";
-import { position } from "../../movement/testing";
+import { position } from "../../testing/position";
 import { occurrences, repetitionKey } from "./repetition";
 
 function key(fen: string): string {

@@ -28,6 +28,9 @@ export class BoardView implements View {
 			]),
 		);
 		this.element.className = "board";
+		this.element.role = "group";
+		this.element.ariaLabel = "Chess board";
+		this.element.tabIndex = -1;
 		this.element.append(...this.layout());
 	}
 
@@ -42,11 +45,13 @@ export class BoardView implements View {
 				this.game.inCheck &&
 				piece?.type === "king" &&
 				piece.color === sideToMove;
+			const isSelected = state.kind !== "idle" && state.from === square;
+			const isTarget = targets.includes(square);
 			const classes = {
 				square: true,
 				dark: (square.file + square.rank) % 2 === 0,
-				selected: state.kind !== "idle" && state.from === square,
-				target: targets.includes(square),
+				selected: isSelected,
+				target: isTarget,
 				"last-move": lastMove?.from === square || lastMove?.to === square,
 				check: isCheckedKing,
 				"white-piece": piece?.color === "white",
@@ -57,10 +62,18 @@ export class BoardView implements View {
 				.map(([name]) => name)
 				.join(" ");
 			element.textContent = piece === null ? "" : pieceSymbol(piece.type);
-			element.ariaLabel = `${square.name}, ${
-				piece === null ? "empty" : `${piece.color} ${piece.type}`
-			}`;
+			element.ariaLabel = [
+				square.name,
+				piece === null ? "empty" : `${piece.color} ${piece.type}`,
+				...(isSelected ? ["selected"] : []),
+				...(isTarget ? ["possible move"] : []),
+			].join(", ");
 		}
+	}
+
+	/** Moves the keyboard here; the next Tab goes to the first square. */
+	focus(): void {
+		this.element.focus();
 	}
 
 	/** Ranks from 8 down to 1, each after its digit, then the file letters. */

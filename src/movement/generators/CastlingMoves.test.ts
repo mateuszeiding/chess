@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Square } from "../../model/Square";
-import { position } from "../testing";
+import { position } from "../../testing/position";
 import { CastlingMoves } from "./CastlingMoves";
 
 const sq = Square.from;

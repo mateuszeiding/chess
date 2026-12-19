@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { position } from "../movement/testing";
+import { legalPosition } from "../testing/legalPosition";
 import { LegalPosition } from "./LegalPosition";
 
 const FOOLS_MATE = "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq -";
 const SHUFFLE = ["g1f3", "g8f6", "f3g1", "f6g8"];
-
-function loaded(fen: string): LegalPosition {
-	const result = LegalPosition.load(position(fen));
-	if (!result.ok) {
-		throw new Error(`Rejected test FEN "${fen}"`);
-	}
-	return result.value;
-}
 
 /** Plays `moves` ("g1f3" style); returns the final position and its history. */
 function playLine(start: LegalPosition, moves: readonly string[]) {
@@ -44,27 +36,39 @@ describe("analyze", () => {
 	});
 
 	it("reports checkmate with the winner", () => {
-		const analysis = loaded(`${FOOLS_MATE} 1 3`).analyze([]);
+		const analysis = legalPosition(`${FOOLS_MATE} 1 3`).analyze([]);
 		expect(analysis.outcome).toEqual({ kind: "checkmate", winner: "black" });
 		expect(analysis.inCheck).toBe(true);
 		expect(analysis.legalMoves).toEqual([]);
 	});
 
 	it("lets checkmate win over the seventy-five-move rule", () => {
-		expect(loaded(`${FOOLS_MATE} 150 80`).analyze([]).outcome).toEqual({
+		expect(legalPosition(`${FOOLS_MATE} 150 80`).analyze([]).outcome).toEqual({
 			kind: "checkmate",
 			winner: "black",
 		});
 	});
 
+	it("lets a mating move win when it also reaches the limit", () => {
+		const start = legalPosition("7k/8/6K1/8/8/8/8/R7 w - - 149 90");
+		const { current, history } = playLine(start, ["a1a8"]);
+		expect(current.position.halfmoveClock).toBe(150);
+		expect(current.analyze(history).outcome).toEqual({
+			kind: "checkmate",
+			winner: "white",
+		});
+	});
+
 	it("reports stalemate", () => {
-		const analysis = loaded("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1").analyze([]);
+		const analysis = legalPosition("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1").analyze(
+			[],
+		);
 		expect(analysis.outcome).toEqual({ kind: "draw", reason: "stalemate" });
 		expect(analysis.inCheck).toBe(false);
 	});
 
 	it("reports insufficient material and still lists moves", () => {
-		const analysis = loaded("4k3/8/8/8/8/8/8/4K3 w - - 0 1").analyze([]);
+		const analysis = legalPosition("4k3/8/8/8/8/8/8/4K3 w - - 0 1").analyze([]);
 		expect(analysis.outcome).toEqual({
 			kind: "draw",
 			reason: "insufficient-material",
@@ -74,7 +78,7 @@ describe("analyze", () => {
 
 	describe("move counters", () => {
 		const withClock = (clock: number) =>
-			loaded(`4k3/8/8/8/8/8/4P3/4K3 w - - ${clock} 80`).analyze([]);
+			legalPosition(`4k3/8/8/8/8/8/4P3/4K3 w - - ${clock} 80`).analyze([]);
 
 		it("ends the game at 150 halfmoves", () => {
 			expect(withClock(150).outcome).toEqual({
@@ -124,7 +128,7 @@ describe("analyze", () => {
 		});
 
 		it("prefers threefold repetition when both draws can be claimed", () => {
-			const start = loaded(
+			const start = legalPosition(
 				"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 60",
 			);
 			const { current, history } = playLine(start, shuffles(2));
@@ -134,8 +138,8 @@ describe("analyze", () => {
 		});
 
 		it("ignores an en passant square no pawn can legally use", () => {
-			const without = loaded("8/8/8/KPp4r/8/8/8/4k3 w - - 0 1");
-			const pinned = loaded("8/8/8/KPp4r/8/8/8/4k3 w - c6 0 1");
+			const without = legalPosition("8/8/8/KPp4r/8/8/8/4k3 w - - 0 1");
+			const pinned = legalPosition("8/8/8/KPp4r/8/8/8/4k3 w - c6 0 1");
 			expect(pinned.analyze([without, without]).claimableDraw).toBe(
 				"threefold-repetition",
 			);

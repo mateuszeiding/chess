@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Game } from "../game/Game";
-import { gameFrom } from "../game/testing";
 import * as Fen from "../model/Fen";
+import { gameFrom } from "../testing/game";
 import * as Pgn from "./Pgn";
 import * as San from "./San";
 
@@ -124,6 +124,16 @@ describe("stringify", () => {
 			`1. ${round} 2. ${back} 3. ${round} 4. ${back} 5. ${round} 6. ${back} 7. ${round} 8. Ng1 *`,
 		);
 	});
+
+	it("fills a line up to exactly 80 characters", () => {
+		const game = play(
+			gameFrom("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 10"),
+			...["Nc3", "Nf6", "Nd5", "Nxd5"],
+			...["Nf3", "Nc6", "Ng1", "Nb8", "Nf3", "Nc6", "Ng1", "Nb8", "Nf3"],
+		);
+		const lines = movesOf(Pgn.stringify(game)).split("\n");
+		expect(lines.map((line) => line.length)).toEqual([80, 1]);
+	});
 });
 
 describe("parse", () => {
@@ -157,6 +167,7 @@ describe("parse", () => {
 		["1. e4", ONGOING],
 		['[Result "1-0"]\n\n1. e4', WHITE_WON],
 		['[Result "1-0"]\n\n1. e4 *', ONGOING],
+		['[Result "1–0"]\n\n1. e4', WHITE_WON],
 		['[Result "?"]\n\n1. e4', ONGOING],
 		["1. f3 e5 2. g4 Qh4# 1-0", { kind: "checkmate", winner: "black" }],
 	])("reads the result of %j", (text, result) => {

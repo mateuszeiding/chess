@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { Game } from "../../game/Game";
-import { gameFrom } from "../../game/testing";
 import { Piece } from "../../model/Piece";
 import { Square, type SquareName } from "../../model/Square";
+import { gameFrom } from "../../testing/game";
 import { MoveInput } from "./MoveInput";
 
 const PROMOTION = "4k3/P7/8/8/8/8/8/4K3 w - - 0 1";

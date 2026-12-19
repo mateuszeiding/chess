@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { position } from "../../movement/testing";
+import { position } from "../../testing/position";
 import { hasLoneKing, isInsufficientMaterial } from "./material";
 
 function insufficient(placement: string): boolean {

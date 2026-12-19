@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as Fen from "../../model/Fen";
-import { position, targets } from "../../movement/testing";
+import { position, targets } from "../../testing/position";
 import { legalMoves } from "./legalMoves";
 
 function movesOf(fen: string) {

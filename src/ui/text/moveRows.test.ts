@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Game } from "../../game/Game";
-import { gameFrom } from "../../game/testing";
+import { gameFrom } from "../../testing/game";
 import { moveRows } from "./moveRows";
 
 /** Plays moves named like "e2e4" or "a7a8knight". */

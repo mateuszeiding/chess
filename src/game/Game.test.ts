@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { Square } from "../model/Square";
 import type { Move } from "../movement/Move";
 import { IllegalMoveError } from "../rules/LegalPosition";
+import { gameFrom } from "../testing/game";
 import { Game } from "./Game";
 import type { GameActionErrorCode } from "./GameActionError";
-import { gameFrom } from "./testing";
 
 const FOOLS_MATE = ["f2f3", "e7e5", "g2g4", "d8h4"];
 /** Both knights go out and back: the same position again after four moves. */

@@ -1,4 +1,5 @@
 import { err, ok, type Result } from "../../shared/Result";
+import { withPlainDashes } from "../plainDashes";
 
 export const RESULT_MARKERS = ["1-0", "0-1", "1/2-1/2", "*"] as const;
 export type ResultMarker = (typeof RESULT_MARKERS)[number];
@@ -87,7 +88,7 @@ function skipGap(text: string, from: number): number {
  * to the end of the line, a "%" line, a parenthesis, "*" or a word. A "%"
  * inside a comment belongs to the comment.
  */
-const TOKEN = /\{[^}]*\}?|;.*|^%.*|[()*}]|[^\s{};()*]+/gm;
+const TOKEN = /\{[^}]*\}?|(?<skipped>;.*|^%.*)|[()*}]|[^\s{};()*]+/gm;
 
 function readMainLine(
 	text: string,
@@ -95,24 +96,25 @@ function readMainLine(
 	const moves: string[] = [];
 	let variationDepth = 0;
 
-	for (const [token] of text.matchAll(TOKEN)) {
+	for (const { 0: token, groups } of text.matchAll(TOKEN)) {
 		if (token.startsWith("{")) {
 			if (!token.endsWith("}")) {
 				return err({ code: "unclosed-comment" });
 			}
-		} else if (/^[;%]/.test(token)) {
+		} else if (groups?.skipped !== undefined) {
 			// A comment or a "%" line: nothing to keep.
 		} else if (token === "(") {
 			variationDepth++;
 		} else if (variationDepth > 0) {
 			variationDepth -= token === ")" ? 1 : 0;
 		} else {
-			const word = withoutNumberAndAnnotation(token);
-			if (isResultMarker(word)) {
-				return ok({ moves, result: word });
+			const { move, result } = splitResult(withoutNumber(token));
+			const played = withoutAnnotation(move);
+			if (played !== "") {
+				moves.push(played);
 			}
-			if (word !== "") {
-				moves.push(word);
+			if (result !== null) {
+				return ok({ moves, result });
 			}
 		}
 	}
@@ -121,18 +123,42 @@ function readMainLine(
 		: ok({ moves, result: null });
 }
 
-function isResultMarker(token: string): token is ResultMarker {
-	return (RESULT_MARKERS as readonly string[]).includes(token);
+/**
+ * The marker `text` stands for, or `null`. Word processors and web pages
+ * replace characters, so any dash and the single character for a half count.
+ */
+export function resultMarker(text: string): ResultMarker | null {
+	const plain = withPlainDashes(text).replaceAll("½", "1/2");
+	return RESULT_MARKERS.find((marker) => marker === plain) ?? null;
+}
+
+/** A move with a result right after it, such as "Qh4#0-1". */
+const MOVE_AND_RESULT =
+	/^([a-z].*?|0\p{Dash}0(?:\p{Dash}0)?[+#]?)((?:1|0|1\/2|½)\p{Dash}(?:1|0|1\/2|½))$/iu;
+
+/** Cuts a word into a move, "" if there is none, and a result marker. */
+function splitResult(word: string): {
+	readonly move: string;
+	readonly result: ResultMarker | null;
+} {
+	const alone = resultMarker(word);
+	if (alone !== null) {
+		return { move: "", result: alone };
+	}
+	const [, move, end] = MOVE_AND_RESULT.exec(word) ?? [];
+	const result = end === undefined ? null : resultMarker(end);
+	return result === null ? { move: word, result } : { move, result };
 }
 
 /**
- * The move or result in a word such as "1.e4", "12...", "$14" or "?!"; "" if there is
- * none. "0-0" starts with a digit but is a move, so a number counts only
- * before dots or alone.
+ * Drops the number from a word such as "1.e4" or "12...". "0-0" starts with a
+ * digit but is a move, so a number counts only before dots or alone.
  */
-function withoutNumberAndAnnotation(word: string): string {
-	return word
-		.replace(/^\d*\.+|^\d+$/, "")
-		.replace(/(\$\d+)+$/, "")
-		.replace(/^[!?]+$/, "");
+function withoutNumber(word: string): string {
+	return word.replace(/^\d*[.…]+|^\d+$/, "");
+}
+
+/** Drops "$14" after a move or alone, and "?!" when it stands alone. */
+function withoutAnnotation(word: string): string {
+	return word.replace(/(\$\d+)+$/, "").replace(/^[!?]+$/, "");
 }

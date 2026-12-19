@@ -33,7 +33,8 @@ type StartGame = (game: Game, time: TimeControl | null) => void;
  * - all other views to `Game`.
  *
  * A new game builds everything in `root` again; the old parts go away with
- * the old `Game`. Also asks for the piece when `MoveInput` waits for a
+ * the old `Game`. The keyboard focus moves to the new board, because the
+ * button that had it is gone. Also asks for the piece when `MoveInput` waits for a
  * promotion.
  *
  * Calls `tick` of the current clock about ten times a second with one timer
@@ -42,11 +43,12 @@ type StartGame = (game: Game, time: TimeControl | null) => void;
  */
 export function startApp(root: HTMLElement): void {
 	let clock: Clock | null = null;
+	const show = (game: Game): BoardView => showGame(root, game, clock, start);
 	const start: StartGame = (game, time) => {
 		clock = time && new Clock(game, time, () => performance.now());
-		showGame(root, game, clock, start);
+		show(game).focus();
 	};
-	start(new Game(), null);
+	show(new Game());
 	setInterval(() => clock?.tick(), TICK_MS);
 }
 
@@ -55,7 +57,7 @@ function showGame(
 	game: Game,
 	clock: Clock | null,
 	start: StartGame,
-): void {
+): BoardView {
 	const input = new MoveInput(game);
 	const dialog = new Dialog();
 	const board = new BoardView(game, input);
@@ -100,6 +102,7 @@ function showGame(
 		clock.subscribe(() => clockView.render());
 		clockView.render();
 	}
+	return board;
 }
 
 async function askForPromotion(
