@@ -36,6 +36,11 @@ describe("statusText", () => {
 			"Draw – threefold repetition",
 		],
 		[{ kind: "draw", reason: "fifty-move-rule" }, "Draw – fifty-move rule"],
+		[{ kind: "timeout", winner: "black" }, "White lost on time – Black wins"],
+		[
+			{ kind: "draw", reason: "timeout-against-lone-king" },
+			"Draw – White ran out of time, Black has only a king",
+		],
 	])("ended: %o", (result, text) => {
 		expect(statusText(result, "white", true)).toBe(text);
 	});

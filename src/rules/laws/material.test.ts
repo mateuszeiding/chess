@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { position } from "../../movement/testing";
-import { isInsufficientMaterial } from "./material";
+import { hasLoneKing, isInsufficientMaterial } from "./material";
 
 function insufficient(placement: string): boolean {
 	return isInsufficientMaterial(position(`${placement} w - - 0 1`).board);
@@ -27,5 +27,17 @@ describe("isInsufficientMaterial", () => {
 		["a queen", "4k3/8/8/8/8/8/8/3QK3"],
 	])("is false with %s", (_name, placement) => {
 		expect(insufficient(placement)).toBe(false);
+	});
+});
+
+describe("hasLoneKing", () => {
+	it.each([
+		["4k3/8/8/8/8/8/8/Q3K3", false, true],
+		["4k3/8/8/8/8/8/4P3/4K3", false, true],
+		["1n2k3/8/8/8/8/8/8/4K3", true, false],
+	])("looks at one side only: %s", (placement, white, black) => {
+		const { board } = position(`${placement} w - - 0 1`);
+		expect(hasLoneKing(board, "white")).toBe(white);
+		expect(hasLoneKing(board, "black")).toBe(black);
 	});
 });

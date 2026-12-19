@@ -1,11 +1,11 @@
-import { opposite } from "../model/Piece";
+import { type Color, opposite } from "../model/Piece";
 import { Position } from "../model/Position";
 import type { Move } from "../movement/Move";
 import { applyMove, isAttacked } from "../movement/movement";
 import { err, ok, type Result } from "../shared/Result";
 import type { Analysis } from "./Analysis";
 import { legalMoves } from "./laws/legalMoves";
-import { isInsufficientMaterial } from "./laws/material";
+import { hasLoneKing, isInsufficientMaterial } from "./laws/material";
 import { occurrences, repetitionKey } from "./laws/repetition";
 import type { ClaimableDraw, Outcome } from "./Outcome";
 
@@ -33,8 +33,8 @@ export class IllegalMoveError extends Error {
  * the private constructor makes any other way a compile error.
  *
  * The operations are methods (decision 6); they compose the small functions
- * in `laws/` (`legalMoves`, `isInsufficientMaterial`, `repetitionKey`,
- * `occurrences`).
+ * in `laws/` (`legalMoves`, `isInsufficientMaterial`, `hasLoneKing`,
+ * `repetitionKey`, `occurrences`).
  */
 export class LegalPosition {
 	readonly position: Position;
@@ -120,6 +120,14 @@ export class LegalPosition {
 		}
 
 		return { legalMoves: moves, inCheck, outcome, claimableDraw };
+	}
+
+	/**
+	 * `color` has anything besides its king. A deliberate simplification of
+	 * "some sequence of legal moves gives mate" (clock spec, decision 4).
+	 */
+	canWin(color: Color): boolean {
+		return !hasLoneKing(this.position.board, color);
 	}
 
 	private legalMoves(): readonly Move[] {

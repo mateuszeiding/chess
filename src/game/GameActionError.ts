@@ -1,6 +1,7 @@
 /**
  * Why a call on `Game` was not allowed.
- * - `game-over`: `play`, `resign`, `agreeDraw` or `claimDraw` after the end.
+ * - `game-over`: `play`, `resign`, `agreeDraw`, `claimDraw` or `loseOnTime`
+ *   after the end.
  * - `no-claimable-draw`: `claimDraw` while `claimableDraw` is `null`.
  * - `nothing-to-undo` / `nothing-to-redo`: `canUndo` / `canRedo` is `false`.
  */

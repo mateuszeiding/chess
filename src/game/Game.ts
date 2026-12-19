@@ -157,6 +157,21 @@ export class Game {
 		this.end({ kind: "draw", reason });
 	}
 
+	/**
+	 * The side to move is out of time: the opponent wins, or it is a draw
+	 * when the opponent cannot win (`LegalPosition.canWin`; clock spec,
+	 * decision 4). The game does not measure time, it trusts the caller.
+	 * Drops the undone moves. Throws `GameActionError` (`game-over`).
+	 */
+	loseOnTime(): void {
+		const opponent = opposite(this.position.sideToMove);
+		this.end(
+			this.history.current.canWin(opponent)
+				? { kind: "timeout", winner: opponent }
+				: { kind: "draw", reason: "timeout-against-lone-king" },
+		);
+	}
+
 	/** What the rules say about the current position, given its history. */
 	private analysis(): Analysis {
 		this.cachedAnalysis ??= this.history.current.analyze(this.history.earlier);

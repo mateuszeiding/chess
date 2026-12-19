@@ -86,3 +86,11 @@ describe("LegalPosition.play", () => {
 		);
 	});
 });
+
+describe("LegalPosition.canWin", () => {
+	it("is true only for a side with more than its king", () => {
+		const queen = loaded("4k3/8/8/8/8/8/8/Q3K3 w - - 0 1");
+		expect(queen.canWin("white")).toBe(true);
+		expect(queen.canWin("black")).toBe(false);
+	});
+});

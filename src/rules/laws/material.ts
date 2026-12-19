@@ -1,4 +1,5 @@
 import type { Board } from "../../model/Board";
+import type { Color } from "../../model/Piece";
 
 /**
  * Neither side can ever checkmate (rules spec, decision 5), only in these
@@ -25,4 +26,11 @@ export function isInsufficientMaterial(board: Board): boolean {
 		others.map(([square]) => (square.file + square.rank) % 2),
 	);
 	return colours.size === 1;
+}
+
+/** The king is the only piece `color` has left. */
+export function hasLoneKing(board: Board, color: Color): boolean {
+	return [...board.pieces()].every(
+		([, piece]) => piece.color !== color || piece.type === "king",
+	);
 }

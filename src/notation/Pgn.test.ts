@@ -50,6 +50,16 @@ function agreed(): Game {
 	game.agreeDraw();
 	return game;
 }
+function lostOnTime(): Game {
+	const game = play(new Game(), "e4");
+	game.loseOnTime();
+	return game;
+}
+function drawnOnTime(): Game {
+	const game = gameFrom("4k3/8/8/8/8/8/8/Q3K3 w - - 0 1");
+	game.loseOnTime();
+	return game;
+}
 
 describe("stringify", () => {
 	it("writes a new game", () => {
@@ -89,6 +99,19 @@ describe("stringify", () => {
 		expect(movesOf(Pgn.stringify(agreed()))).toBe("1. e4 1/2-1/2");
 	});
 
+	it("marks only games decided on time", () => {
+		const mark = '[Termination "time forfeit"]';
+		const lost = Pgn.stringify(lostOnTime());
+		expect(headersOf(lost).slice(-2)).toEqual(['[Result "1-0"]', mark]);
+		expect(movesOf(lost)).toBe("1. e4 1-0");
+		expect(headersOf(Pgn.stringify(drawnOnTime())).slice(6, 8)).toEqual([
+			'[Result "1/2-1/2"]',
+			mark,
+		]);
+		expect(Pgn.stringify(resigned())).not.toContain("Termination");
+		expect(Pgn.stringify(agreed())).not.toContain("Termination");
+	});
+
 	it("breaks lines at 80 characters", () => {
 		const lines = movesOf(Pgn.stringify(longGame())).split("\n");
 		expect(lines.length).toBeGreaterThan(1);
@@ -111,6 +134,8 @@ describe("parse", () => {
 		["resigned", resigned],
 		["agreed", agreed],
 		["long", longGame],
+		["lost on time", lostOnTime],
+		["drawn on time", drawnOnTime],
 	])("gives the same game back: %s", (_, create) => {
 		const game = create();
 		const read = parse(Pgn.stringify(game));
@@ -136,6 +161,25 @@ describe("parse", () => {
 		["1. f3 e5 2. g4 Qh4# 1-0", { kind: "checkmate", winner: "black" }],
 	])("reads the result of %j", (text, result) => {
 		expect(parse(text).result).toEqual(result);
+	});
+
+	it.each([
+		["1. e4 1-0", { kind: "timeout", winner: "white" }],
+		['[Result "1-0"]\n1. e4', { kind: "timeout", winner: "white" }],
+		// White is not to move, so White cannot have run out of time.
+		["1. e4 0-1", { kind: "resignation", winner: "black" }],
+		["1. e4 1/2-1/2", { kind: "draw", reason: "agreement" }],
+		["1. e4 *", ONGOING],
+		["1. e4", ONGOING],
+		["1. f3 e5 2. g4 Qh4# 0-1", { kind: "checkmate", winner: "black" }],
+	])("believes a loss on time only when it fits: %j", (text, result) => {
+		const game = parse(`[Termination "Time Forfeit"]\n\n${text}`);
+		expect(game.result).toEqual(result);
+	});
+
+	it("ignores any other termination", () => {
+		const game = parse('[Termination "normal"]\n\n1. e4 1-0');
+		expect(game.result).toEqual(WHITE_WON);
 	});
 
 	it("undo first withdraws the result from the text", () => {

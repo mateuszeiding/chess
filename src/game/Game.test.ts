@@ -345,3 +345,44 @@ describe("decisions", () => {
 		expect(listener).toHaveBeenCalledTimes(2);
 	});
 });
+
+describe("loss on time", () => {
+	const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	const DRAW = { kind: "draw", reason: "timeout-against-lone-king" };
+
+	it.each([
+		[START, { kind: "timeout", winner: "black" }],
+		["4k3/8/8/8/8/8/8/Q3K3 b - - 0 1", { kind: "timeout", winner: "white" }],
+		["4k3/8/8/8/8/8/8/Q3K3 w - - 0 1", DRAW],
+	])("the side to move loses unless the opponent cannot win: %s", (fen, result) => {
+		const game = gameFrom(fen);
+		game.loseOnTime();
+		expect(game.result).toEqual(result);
+		expect(game.legalMoves).toEqual([]);
+	});
+
+	it("drops the undone moves and is withdrawn by undo", () => {
+		const game = new Game();
+		play(game, "e2e4", "e7e5");
+		game.undo();
+		const listener = countSignals(game);
+
+		game.loseOnTime();
+		expect(listener).toHaveBeenCalledTimes(1);
+		game.undo();
+
+		expect(game.result).toEqual({ kind: "ongoing" });
+		expect(names(game.moves)).toEqual(["e2e4"]);
+		expect(game.canRedo).toBe(false);
+	});
+
+	it("is refused after the end", () => {
+		const game = new Game();
+		game.resign("white");
+		const listener = countSignals(game);
+
+		expectRefused(() => game.loseOnTime(), "game-over");
+		expect(game.result).toEqual({ kind: "resignation", winner: "black" });
+		expect(listener).not.toHaveBeenCalled();
+	});
+});

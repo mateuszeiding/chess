@@ -18,6 +18,11 @@ import { type Turn, turnAt } from "./turnAt";
  *
  * `parse(stringify(game))` gives the same start, moves and winner. The reason
  * of a claimed draw is not kept: it comes back as a draw by agreement.
+ *
+ * A game decided on time has the header `[Termination "time forfeit"]` after
+ * `Result`. When reading it (in any letter case), a result equal to what
+ * `game.loseOnTime()` would give becomes that decision; any other result is
+ * read as without the header.
  */
 
 /**
@@ -53,6 +58,7 @@ export function stringify(game: Game): string {
 		["White", "?"],
 		["Black", "?"],
 		["Result", result],
+		...(isDecidedOnTime(game.result) ? [["Termination", TIME_FORFEIT]] : []),
 		...(fen === Fen.INITIAL
 			? []
 			: [
@@ -99,11 +105,25 @@ export function parse(text: string): Result<Game, PgnError> {
 		current = game.steps[played].position;
 	}
 
-	applyResult(game, result ?? headers.get("Result"));
+	const marker = result ?? headers.get("Result");
+	const termination = headers.get("Termination")?.toLowerCase();
+	if (termination !== TIME_FORFEIT || !applyLossOnTime(game, marker)) {
+		applyResult(game, marker);
+	}
 	return ok(game);
 }
 
 const MAX_LINE_LENGTH = 80;
+
+/** The value of the `Termination` header for a game decided on time. */
+const TIME_FORFEIT = "time forfeit";
+
+function isDecidedOnTime(result: GameResult): boolean {
+	return (
+		result.kind === "timeout" ||
+		(result.kind === "draw" && result.reason === "timeout-against-lone-king")
+	);
+}
 
 function markerOf(result: GameResult): ResultMarker {
 	switch (result.kind) {
@@ -113,6 +133,7 @@ function markerOf(result: GameResult): ResultMarker {
 			return "1/2-1/2";
 		case "checkmate":
 		case "resignation":
+		case "timeout":
 			return result.winner === "white" ? "1-0" : "0-1";
 	}
 }
@@ -154,6 +175,22 @@ function readStart(fen: string | undefined): Result<LegalPosition, PgnError> {
 	return loaded.ok
 		? loaded
 		: err({ code: "invalid-fen", reason: loaded.error });
+}
+
+/**
+ * Ends the game on time if that gives the result `marker` says; otherwise
+ * leaves it as it was and returns `false`.
+ */
+function applyLossOnTime(game: Game, marker: string | undefined): boolean {
+	if (game.result.kind !== "ongoing") {
+		return false;
+	}
+	game.loseOnTime();
+	if (markerOf(game.result) === marker) {
+		return true;
+	}
+	game.undo();
+	return false;
 }
 
 /** `marker` may be any text: it can come from a header. */

@@ -62,7 +62,8 @@ in code, plan, tests, implementation) and gets its own spec.
 6. **Extras**, two separate parts, each with its own spec:
    - **Notation** - SAN and PGN.
      Spec: [2026-12-19-notation-design.md](2026-12-19-notation-design.md).
-   - **Clock** - after notation.
+   - **Clock** - time for each side, loss on time.
+     Spec: [2026-12-19-clock-design.md](2026-12-19-clock-design.md).
 
 The new code is written next to the old one; the old game keeps running until
 the new UI replaces it.

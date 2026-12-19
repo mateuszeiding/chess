@@ -122,6 +122,29 @@ button {
 	height: calc(var(--square) * 8);
 }
 
+.clock {
+	display: flex;
+	gap: 0.5rem;
+
+	p {
+		flex: 1;
+		margin: 0;
+		padding: 0.4rem 0.6rem;
+		border: 3px solid transparent;
+		border-radius: 0.4rem;
+		background: #ebe3d5;
+		font-size: 1.1rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.running {
+		border-color: currentcolor;
+		background: #fff;
+		font-weight: 700;
+	}
+}
+
 .status {
 	margin: 0;
 	font-size: 1.25rem;

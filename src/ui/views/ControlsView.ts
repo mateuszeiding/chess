@@ -1,8 +1,10 @@
+import type { TimeControl } from "../../clock/TimeControl";
 import type { Game } from "../../game/Game";
 import { opposite } from "../../model/Piece";
 import { button } from "../button";
 import type { Dialog } from "../Dialog";
 import { colorName } from "../text/colorName";
+import { TIME_ANSWERS } from "../timeControls";
 import type { View } from "./View";
 
 /**
@@ -12,14 +14,16 @@ import type { View } from "./View";
  * - Draw is "Claim draw" when `claimableDraw` is set and ends the game at
  *   once; otherwise "Offer draw", and the side not to move is asked.
  * - Resign is for the side to move, after a confirmation.
- * - New game asks first when the game is ongoing and has moves, then calls
- *   `onNewGame`.
+ * - New game always asks for the time (`TIME_ANSWERS` and "Cancel"), with a
+ *   warning when the game is ongoing and has moves, then calls `onNewGame`;
+ *   `null` is a game without a clock.
+ * - A question closed because the game ended changes nothing.
  */
 export class ControlsView implements View {
 	readonly element = document.createElement("div");
 	private readonly game: Game;
 	private readonly dialog: Dialog;
-	private readonly onNewGame: () => void;
+	private readonly onNewGame: (time: TimeControl | null) => void;
 
 	private readonly undo = button("Undo", () => this.game.undo());
 	private readonly redo = button("Redo", () => this.game.redo());
@@ -27,7 +31,11 @@ export class ControlsView implements View {
 	private readonly resign = button("Resign", () => this.requestResign());
 	private readonly newGame = button("New game", () => this.requestNewGame());
 
-	constructor(game: Game, dialog: Dialog, onNewGame: () => void) {
+	constructor(
+		game: Game,
+		dialog: Dialog,
+		onNewGame: (time: TimeControl | null) => void,
+	) {
 		this.game = game;
 		this.dialog = dialog;
 		this.onNewGame = onNewGame;
@@ -86,17 +94,12 @@ export class ControlsView implements View {
 	private async requestNewGame(): Promise<void> {
 		const losesGame =
 			this.game.result.kind === "ongoing" && this.game.moves.length > 0;
-		if (
-			!losesGame ||
-			(await this.dialog.ask(
-				"Start a new game? The current one will be lost.",
-				[
-					{ label: "New game", value: true },
-					{ label: "Cancel", value: false },
-				],
-			))
-		) {
-			this.onNewGame();
+		const choice = await this.dialog.ask(
+			`Start a new game?${losesGame ? " The current one will be lost." : ""} Choose the time: minutes + seconds per move.`,
+			[...TIME_ANSWERS, { label: "Cancel", value: null }],
+		);
+		if (choice !== null) {
+			this.onNewGame(choice.time);
 		}
 	}
 }
